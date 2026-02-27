@@ -17,9 +17,9 @@ const gallery = {
     'images/door-15.jpg',
     'images/door-16.jpg',
     'images/door-17.jpg',
-    'images/door-18.jpg', 
-    'images/door-19.jpg', 
-    'images/door-20.jpg', 
+    'images/door-18.jpg',
+    'images/door-19.jpg',
+    'images/door-20.jpg',
     'images/door-21.jpg',
     'images/door-22.jpg',
     'images/door-23.jpg',
@@ -70,15 +70,19 @@ const gallery = {
     'images/door-215.jpg'
   ],
   stairs: [
-    'images/door-500.jpg', 
-    'images/door-501.jpg', 
+    'images/door-500.jpg',
+    'images/door-501.jpg',
     'images/door-502.jpg',
-    'images/door-503.jpg', 
+    'images/door-503.jpg',
     'images/door-504.jpg'
   ]
 }
 
-function showImages (category) {
+const modal = document.getElementById('imageModal')
+const modalImg = document.getElementById('modalImg')
+const span = document.getElementsByClassName('close')[0]
+
+function showImages(category) {
   const container = document.getElementById('galleryContainer')
   container.innerHTML = ''
   gallery[category].forEach(src => {
@@ -90,26 +94,44 @@ function showImages (category) {
   activateImageClick()
 }
 
-function activateImageClick () {
+function activateImageClick() {
   document.querySelectorAll('#galleryContainer img').forEach(img => {
     img.addEventListener('click', () => {
       modal.style.display = 'block'
       modalImg.src = img.src
+
+      // 👉 نضيف حالة في history عند فتح الصورة
+      history.pushState({ modalOpen: true }, '')
     })
   })
 }
 
-const modal = document.getElementById('imageModal')
-const modalImg = document.getElementById('modalImg')
-const span = document.getElementsByClassName('close')[0]
+// زر الإغلاق
+span.onclick = closeModal
+modal.onclick = e => {
+  if (e.target === modal) closeModal()
+}
+
+function closeModal() {
+  if (modal.style.display === 'block') {
+    modal.style.display = 'none'
+
+    // 👉 نرجع خطوة في history بدون الخروج من الموقع
+    if (history.state && history.state.modalOpen) {
+      history.back()
+    }
+  }
+}
+
+// 👉 التحكم بزر الرجوع في الهاتف
+window.addEventListener('popstate', e => {
+  if (modal.style.display === 'block') {
+    modal.style.display = 'none'
+  }
+})
 
 document.getElementById('categorySelect').addEventListener('change', e => {
   showImages(e.target.value)
 })
 
 showImages('doors')
-
-span.onclick = () => (modal.style.display = 'none')
-modal.onclick = e => {
-  if (e.target === modal) modal.style.display = 'none'
-}
